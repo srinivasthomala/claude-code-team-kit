@@ -29,3 +29,8 @@ def test_tax_in_basis_points():
 def test_total_applies_tax_after_discount():
     # 100.00 - 10% = 90.00, + 18% tax = 106.20
     assert total_cents(items((1, 10_000)), discount_percent=10, tax_rate_bps=1_800) == 10_620
+
+
+def test_coupon_takes_fixed_amount_off():
+    items = [LineItem(description="Plan", unit_price_cents=10_000, quantity=1)]
+    assert total_cents(items, coupon_dollars=5) == 9_500
