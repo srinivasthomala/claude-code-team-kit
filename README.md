@@ -9,6 +9,17 @@ gets the same Claude: same rules, same agents, same safety limits.
 
 ![CI](https://github.com/srinivasthomala/claude-code-team-kit/actions/workflows/ci.yml/badge.svg)
 
+## See it in action
+
+[Pull request #1](https://github.com/srinivasthomala/claude-code-team-kit/pull/1) adds a coupon
+feature with two planted bugs. Its own test passes and CI is green, so only the AI review can
+catch them. It did, in about 40 seconds, with the failing input and a fix for each:
+
+![AI review comments on the demo pull request](docs/ai-review-demo.png)
+
+Start a new repo from this kit with the **Use this template** button at the top of the page,
+or add it to an existing repo with the installer below.
+
 ## What's inside
 
 | Part | File | What it does |
