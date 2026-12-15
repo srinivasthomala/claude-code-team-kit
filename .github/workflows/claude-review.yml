@@ -1,0 +1,56 @@
+# AI review on every pull request, using the team rules in CLAUDE.md and the
+# review checklist in .claude/agents/pr-reviewer.md.
+#
+# Setup (once per repo): Settings > Secrets and variables > Actions > New repository
+# secret named ANTHROPIC_API_KEY. Cost is roughly a few cents to a few dimes per review,
+# depending on the size of the change.
+name: Claude review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # Skip drafts and pull requests from forks (forks cannot read the API key secret).
+    if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PULL REQUEST: #${{ github.event.pull_request.number }}
+
+            Review this pull request for the team.
+
+            1. Read CLAUDE.md (team rules) and .claude/agents/pr-reviewer.md (review checklist and
+               report format). Follow that checklist exactly.
+            2. Get the change with `gh pr diff ${{ github.event.pull_request.number }}` and the
+               description with `gh pr view ${{ github.event.pull_request.number }}`. Read the full
+               files around each change.
+            3. For each confirmed problem, leave an inline comment on the exact line with
+               mcp__github_inline_comment__create_inline_comment: the problem, when it fails, and the fix.
+            4. Finish with one summary comment using `gh pr comment`: the findings count and the
+               verdict line from the checklist. If there are no problems, post only a one-line summary.
+
+            Only report problems you have confirmed by reading the code. No style nits, no praise.
+          claude_args: |
+            --model claude-sonnet-5-5
+            --max-turns 30
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Read,Grep,Glob"

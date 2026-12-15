@@ -1,0 +1,99 @@
+# Claude Code team kit
+
+A ready-to-use Claude Code setup for software teams: shared team rules, four specialist
+agents, guardrails that are enforced in code, AI review on every pull request, and a
+custom MCP server that tells Claude why CI failed and what is deployed where.
+
+Copy it into your repo with one command, fill in one file, and every engineer on the team
+gets the same Claude: same rules, same agents, same safety limits.
+
+![CI](https://github.com/srinivasthomala/claude-code-team-kit/actions/workflows/ci.yml/badge.svg)
+
+## What's inside
+
+| Part | File | What it does |
+|---|---|---|
+| Team rules | `CLAUDE.md` | Commands, coding rules and a "never do" list that Claude reads at the start of every session. `templates/CLAUDE.md` is the blank version for your repo. |
+| PR reviewer | `.claude/agents/pr-reviewer.md` | Reviews a branch or pull request for bugs, security problems and broken team rules. Confirms each finding before reporting it. Never edits code. |
+| Test writer | `.claude/agents/test-writer.md` | Writes tests for changed code, runs them, and checks that a bug-fix test fails without the fix. Only touches test files. |
+| Release helper | `.claude/agents/release-helper.md` | Runs every check, picks the next version from the changes, writes release notes. Asks before any push, tag or deploy. |
+| Ticket triager | `.claude/agents/ticket-triager.md` | Turns a bug report or stack trace into a reproduced cause, a severity and a fix plan. |
+| Guardrails | `.claude/hooks/guard.py` | Runs before every tool call. Blocks reading or editing secrets (`.env`, keys), force-push, pushing to main, `rm -rf` of whole folders, `curl \| sh`, destructive SQL. Asks a human before `git reset --hard`, publishing packages or `terraform apply`. |
+| Auto-format | `.claude/hooks/format_after_edit.py` | Formats each file right after Claude edits it (ruff for Python, Prettier for JS/TS) and sends remaining lint errors back to Claude to fix. |
+| AI pull request review | `.github/workflows/claude-review.yml` | On every pull request, Claude reviews the change with the same checklist as the PR reviewer and leaves inline comments. |
+| CI status MCP server | `mcp_servers/ci_status/` | Read-only tools for GitHub Actions and Deployments: `ci_health`, `recent_runs`, `failure_details` (the log lines around the error), `deployments`. Registered for the whole team in `.mcp.json`. |
+
+The repo also contains a small invoices API (`app/`, `tests/`) so you can see every part
+working on real code before you install it in yours.
+
+## Why hooks and not only instructions
+
+`CLAUDE.md` is guidance: Claude follows it almost always. Hooks are enforcement: a blocked
+command never runs, whatever the prompt says. Put the rules that must never be broken
+(secrets, force-push, production changes) in `guard.py`, and everything else in `CLAUDE.md`.
+
+## Install into your repo
+
+```bash
+git clone https://github.com/srinivasthomala/claude-code-team-kit
+python claude-code-team-kit/scripts/install.py /path/to/your-repo           # dry run: shows what it would copy
+python claude-code-team-kit/scripts/install.py /path/to/your-repo --apply   # copy
+```
+
+It never overwrites your files. Where a file already exists, the kit's version is saved next
+to it as `name.kit.ext` for you to merge.
+
+Then:
+
+1. **Fill in `CLAUDE.md`** with your commands, rules and never-do list. This is the part that
+   makes the kit yours; budget an hour with the team.
+2. **Install the tools** the hooks and the MCP server use: `pip install "mcp>=2.3,<3" ruff`
+   (plus Prettier in `node_modules` for JS/TS projects).
+3. **Turn on AI review:** in GitHub, Settings → Secrets and variables → Actions → add
+   `ANTHROPIC_API_KEY`.
+4. **Open Claude Code** in the repo and accept the trust prompt. Run `/agents` to see the four
+   agents and `/hooks` to see the guardrails. Claude asks once before starting the `ci-status`
+   server from `.mcp.json`.
+5. **Commit it**, so the whole team gets the same setup on their next pull.
+
+The hooks call `python3`. On Windows, make sure `python3` runs in Git Bash (the Python
+installer or the Microsoft Store version both provide it).
+
+## Using it
+
+```text
+> Use the pr-reviewer agent on my branch
+> Use the test-writer agent for the late-fee change
+> A customer says invoice 1042 shows the wrong total. Use the ticket-triager agent.
+> Why did CI fail on main?            (uses the ci-status MCP server)
+> What's deployed on staging?
+> Use the release-helper agent to prepare a release
+```
+
+## Try it on the sample app
+
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python -m pytest -q        # 60 tests: the app, the hooks, the MCP server and the installer
+```
+
+## Customize
+
+- **Different stack:** change the commands in `CLAUDE.md`. The agents read them from there.
+  Add your formatter to `format_after_edit.py`.
+- **Stricter or looser guardrails:** edit the lists at the top of `guard.py`, then add a test
+  case to `tests/test_hooks.py`.
+- **More agents:** add a Markdown file to `.claude/agents/`. Give it a clear `description`
+  (Claude uses it to decide when to delegate) and only the tools it needs.
+- **Your own systems:** `mcp_servers/ci_status/` is a small template for a read-only MCP
+  server. The same pattern works for your ticket tracker, feature flags or metrics.
+
+## About
+
+Built by Srinivas Thomala. I was a Senior Software Engineer at Bloomberg (2021 to 2026), where
+I built Claude Code sub-agents for build and deploy chores, unit-test generation and automated
+code review, and used MCP servers for ticket debugging and monitoring. This kit is the
+generic, open version of that setup.
+
+MIT licensed. Issues and pull requests welcome.

@@ -1,0 +1,47 @@
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+KIT = Path(__file__).resolve().parent.parent
+
+
+def install(target: Path, *flags: str) -> str:
+    out = subprocess.run(
+        [sys.executable, str(KIT / "scripts" / "install.py"), str(target), *flags], capture_output=True, text=True
+    )
+    assert out.returncode == 0, out.stderr
+    return out.stdout
+
+
+def test_dry_run_changes_nothing(tmp_path):
+    (tmp_path / ".git").mkdir()
+    assert "Nothing was changed" in install(tmp_path)
+    assert sorted(p.name for p in tmp_path.iterdir()) == [".git"]
+
+
+def test_apply_copies_kit(tmp_path):
+    (tmp_path / ".git").mkdir()
+    install(tmp_path, "--apply")
+    assert (tmp_path / ".claude" / "agents" / "pr-reviewer.md").is_file()
+    assert (tmp_path / ".github" / "workflows" / "claude-review.yml").is_file()
+    assert "Fill in every section" in (tmp_path / "CLAUDE.md").read_text()
+    assert "ci-status" in json.loads((tmp_path / ".mcp.json").read_text())["mcpServers"]
+
+
+def test_existing_files_are_never_overwritten(tmp_path):
+    (tmp_path / ".git").mkdir()
+    (tmp_path / "CLAUDE.md").write_text("ours")
+    (tmp_path / ".mcp.json").write_text(json.dumps({"mcpServers": {"db": {"command": "x"}}}))
+    out = install(tmp_path, "--apply")
+    assert (tmp_path / "CLAUDE.md").read_text() == "ours"
+    assert (tmp_path / "CLAUDE.kit.md").is_file()
+    assert "CLAUDE.kit.md" in out
+    assert set(json.loads((tmp_path / ".mcp.json").read_text())["mcpServers"]) == {"db", "ci-status"}
+
+
+def test_refuses_non_git_folder(tmp_path):
+    out = subprocess.run(
+        [sys.executable, str(KIT / "scripts" / "install.py"), str(tmp_path)], capture_output=True, text=True
+    )
+    assert out.returncode != 0 and "not a git repository" in out.stderr

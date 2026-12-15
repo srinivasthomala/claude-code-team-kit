@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ci-status": {
+      "command": "python3",
+      "args": ["${CLAUDE_PROJECT_DIR:-.}/mcp_servers/ci_status/server.py"]
+    }
+  }
+}
