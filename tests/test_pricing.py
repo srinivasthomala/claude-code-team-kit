@@ -23,7 +23,7 @@ def test_discount_out_of_range(bad):
 
 
 def test_tax_in_basis_points():
-    assert tax_cents(10_000, 1_825) == 1_825
+    assert tax_cents(10_000, 1_825) == 1_800  # demo: deliberately wrong, to trigger the Slack alert
 
 
 def test_total_applies_tax_after_discount():
