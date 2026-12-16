@@ -27,6 +27,17 @@ def test_apply_copies_kit(tmp_path):
     assert (tmp_path / ".github" / "workflows" / "claude-review.yml").is_file()
     assert "Fill in every section" in (tmp_path / "CLAUDE.md").read_text()
     assert "ci-status" in json.loads((tmp_path / ".mcp.json").read_text())["mcpServers"]
+    assert (tmp_path / ".github" / "scripts" / "ci_failure_slack.py").is_file()
+    assert "Bash(python -m pytest:*)" in (tmp_path / ".claude" / "settings.json").read_text()
+
+
+def test_node_stack_gets_node_rules_and_permissions(tmp_path):
+    (tmp_path / ".git").mkdir()
+    install(tmp_path, "--stack", "node", "--apply")
+    assert "npm test" in (tmp_path / "CLAUDE.md").read_text()
+    settings = json.loads((tmp_path / ".claude" / "settings.json").read_text())
+    assert "Bash(npm test:*)" in settings["permissions"]["allow"]
+    assert "hooks" in settings
 
 
 def test_existing_files_are_never_overwritten(tmp_path):
