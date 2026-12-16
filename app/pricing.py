@@ -25,7 +25,14 @@ def tax_cents(taxable: int, tax_rate_bps: int) -> int:
     return int(amount.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
 
-def total_cents(items: list[LineItem], discount_percent: int = 0, tax_rate_bps: int = 0) -> int:
+def coupon_cents(coupon_dollars: float) -> int:
+    """Fixed-amount coupon, entered in dollars on the checkout form."""
+    return int(coupon_dollars * 100)
+
+
+def total_cents(
+    items: list[LineItem], discount_percent: int = 0, tax_rate_bps: int = 0, coupon_dollars: float = 0
+) -> int:
     sub = subtotal_cents(items)
-    after_discount = sub - discount_cents(sub, discount_percent)
+    after_discount = sub - discount_cents(sub, discount_percent) - coupon_cents(coupon_dollars)
     return after_discount + tax_cents(after_discount, tax_rate_bps)
