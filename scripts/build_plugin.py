@@ -47,7 +47,8 @@ def to_json(data: dict) -> bytes:
 
 def generated() -> dict[str, bytes]:
     """Every file under plugin/ that this script owns, with its expected content."""
-    out = {dest: (KIT / src).read_bytes() for dest, src in COPIES.items()}
+    # Line endings are normalized to LF (as git stores them), so Windows checkouts compare equal.
+    out = {dest: (KIT / src).read_bytes().replace(b"\r\n", b"\n") for dest, src in COPIES.items()}
 
     # Hooks: same events and matchers as the kit's settings.json, pointed at the plugin copies.
     hooks = json.loads((KIT / ".claude/settings.json").read_text())["hooks"]
@@ -76,7 +77,7 @@ def main() -> int:
     stale = []
     for rel, content in generated().items():
         dest = PLUGIN / rel
-        if dest.is_file() and dest.read_bytes() == content:
+        if dest.is_file() and dest.read_bytes().replace(b"\r\n", b"\n") == content:
             continue
         stale.append(rel)
         if not check:
