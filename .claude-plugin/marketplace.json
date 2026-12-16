@@ -1,0 +1,14 @@
+{
+  "name": "claude-code-team-kit",
+  "description": "Claude Code setup for software teams",
+  "owner": { "name": "Srinivas Thomala", "url": "https://github.com/srinivasthomala" },
+  "plugins": [
+    {
+      "name": "team-kit",
+      "source": "./plugin",
+      "description": "Team agents, guardrail hooks, format-on-edit, CI status MCP server, and one-command setup for team rules, AI PR review and Slack CI alerts.",
+      "category": "development",
+      "tags": ["team", "guardrails", "code-review", "mcp"]
+    }
+  ]
+}

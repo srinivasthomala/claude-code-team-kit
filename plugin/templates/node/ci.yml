@@ -1,0 +1,26 @@
+name: CI
+
+# A starting CI workflow for a Node/TypeScript repo. Keep the name "CI": the Slack alert
+# workflow (ci-failure-slack.yml) watches the workflow with this name.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test

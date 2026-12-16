@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "ci-status": {
+      "command": "python3",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/mcp_servers/ci_status/launch.py"
+      ],
+      "env": {
+        "TEAM_KIT_DATA": "${CLAUDE_PLUGIN_DATA}"
+      }
+    }
+  }
+}

@@ -11,9 +11,9 @@
 
 ## Commands
 
-- Install: `...`
-- Test: `...`
-- Lint and format: `...`
+- Install: `pip install -r requirements.txt`
+- Test: `python -m pytest -q`
+- Lint and format: `ruff check . && ruff format .`
 - Run locally: `...`
 
 Run the tests and the linter before saying a change is done.
