@@ -42,7 +42,8 @@ def files_for(stack: str) -> list[tuple[str, str]]:
     return [(src.format(stack=stack, settings=SETTINGS[stack]), dest) for src, dest in FILES]
 
 
-SECRET_PATTERNS = [".env", ".env.*", "!.env.example", "*.pem", "*.key"]
+SECRET_PATTERNS = [".env", ".env.*", "*.pem", "*.key"]
+KEEP_EXAMPLE = "!.env.example"  # must come after .env.*: in .gitignore the last matching line wins
 
 
 def ignore_secrets(target: Path, apply: bool) -> str:
@@ -54,7 +55,8 @@ def ignore_secrets(target: Path, apply: bool) -> str:
     if not missing:
         return "same   .gitignore (already ignores secret files)"
     if apply:
-        block = "\n# Secrets (added by team-kit)\n" + "\n".join(missing) + "\n"
+        # The exception is always re-added last, even if the file already has it higher up.
+        block = "\n# Secrets (added by team-kit)\n" + "\n".join([*missing, KEEP_EXAMPLE]) + "\n"
         dest.write_text(text + ("" if not text or text.endswith("\n") else "\n") + block)
     return f"{'merge ' if text else 'create'} .gitignore (ignores {', '.join(missing)})"
 

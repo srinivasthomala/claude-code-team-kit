@@ -31,7 +31,9 @@ Leave the "How we write code" section for the team, with its comment in place.
 ## 3. Keep secrets out of git
 
 Make sure `.gitignore` (create it if missing) ignores secret files. Add each of these lines that
-is not already covered, under a `# Secrets (added by team-kit)` comment:
+is not already covered, under a `# Secrets (added by team-kit)` comment. If you add any line, end
+the block with `!.env.example` even if the file already has it higher up: in `.gitignore` the
+last matching line wins, so the exception must come after `.env.*`.
 
 ```gitignore
 .env

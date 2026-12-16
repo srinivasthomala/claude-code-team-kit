@@ -75,3 +75,11 @@ def test_gitignore_is_created_if_missing(tmp_path):
     (tmp_path / ".git").mkdir()
     install(tmp_path, "--apply")
     assert ".env" in (tmp_path / ".gitignore").read_text().splitlines()
+
+
+def test_example_env_stays_tracked_when_env_star_is_added_after_it(tmp_path):
+    (tmp_path / ".git").mkdir()
+    (tmp_path / ".gitignore").write_text("!.env.example\n")
+    install(tmp_path, "--apply")
+    lines = (tmp_path / ".gitignore").read_text().splitlines()
+    assert lines.index(".env.*") < len(lines) - 1 - lines[::-1].index("!.env.example")
