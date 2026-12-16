@@ -18,7 +18,9 @@ TIMESTAMP = re.compile(r"^\d{4}-\d\d-\d\dT[\d:.]+Z ")
 
 def _run(cmd: list[str]) -> str:
     try:
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=10).stdout.strip()
+        # CLAUDE_PROJECT_DIR is the user's repo when Claude Code starts the server (also from a plugin).
+        cwd = os.environ.get("CLAUDE_PROJECT_DIR") or None
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=10, cwd=cwd).stdout.strip()
     except (OSError, subprocess.TimeoutExpired):
         return ""
 
