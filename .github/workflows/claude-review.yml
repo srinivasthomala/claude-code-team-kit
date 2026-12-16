@@ -50,6 +50,8 @@ jobs:
                verdict line from the checklist. If there are no problems, post only a one-line summary.
 
             Only report problems you have confirmed by reading the code. No style nits, no praise.
+            Do not run tests, linters or installs: the separate CI job does that, and this runner has no
+            project dependencies. Do not mention tests or CI in your comments.
           claude_args: |
             --model claude-sonnet-5-5
             --max-turns 30

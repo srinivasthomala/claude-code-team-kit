@@ -22,3 +22,18 @@ jobs:
         run: ruff check . && ruff format --check .
       - name: Tests
         run: python -m pytest -q
+
+  node-example:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/node-invoices
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: examples/node-invoices/package-lock.json
+      - run: npm ci
+      - run: npm run check

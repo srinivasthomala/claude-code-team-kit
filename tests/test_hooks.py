@@ -121,3 +121,31 @@ def test_format_hook_ignores_other_files(tmp_path):
     f.write_text("x=1")
     assert run_format_hook(f).returncode == 0
     assert f.read_text() == "x=1"
+
+
+NODE_EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "node-invoices"
+needs_node_modules = pytest.mark.skipif(
+    not (NODE_EXAMPLE / "node_modules" / ".bin").is_dir(), reason="run npm ci in examples/node-invoices"
+)
+
+
+@pytest.fixture
+def ts_file():
+    f = NODE_EXAMPLE / "src" / "_hook_test.ts"
+    yield f
+    f.unlink(missing_ok=True)
+
+
+@needs_node_modules
+def test_format_hook_fixes_typescript(ts_file):
+    ts_file.write_text("let total = 1\nexport const shown = {a:total}\n")
+    assert run_format_hook(ts_file).returncode == 0
+    assert ts_file.read_text() == "const total = 1;\nexport const shown = { a: total };\n"  # prefer-const + Prettier
+
+
+@needs_node_modules
+def test_format_hook_reports_typescript_lint_errors(ts_file):
+    ts_file.write_text("export function f(x: any) {\n  return x;\n}\n")
+    result = run_format_hook(ts_file)
+    assert result.returncode == 2
+    assert "no-explicit-any" in result.stderr
