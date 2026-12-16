@@ -56,3 +56,22 @@ def test_refuses_non_git_folder(tmp_path):
         [sys.executable, str(KIT / "scripts" / "install.py"), str(tmp_path)], capture_output=True, text=True
     )
     assert out.returncode != 0 and "not a git repository" in out.stderr
+
+
+def test_gitignore_gets_secret_patterns_without_losing_lines(tmp_path):
+    (tmp_path / ".git").mkdir()
+    (tmp_path / ".gitignore").write_text("node_modules/\n.env")
+    out = install(tmp_path, "--apply")
+    lines = (tmp_path / ".gitignore").read_text().splitlines()
+    assert lines[:2] == ["node_modules/", ".env"]
+    assert lines.count(".env") == 1
+    for pattern in [".env.*", "!.env.example", "*.pem", "*.key"]:
+        assert pattern in lines
+    assert "merge  .gitignore" in out
+    assert "already ignores" in install(tmp_path, "--apply")
+
+
+def test_gitignore_is_created_if_missing(tmp_path):
+    (tmp_path / ".git").mkdir()
+    install(tmp_path, "--apply")
+    assert ".env" in (tmp_path / ".gitignore").read_text().splitlines()

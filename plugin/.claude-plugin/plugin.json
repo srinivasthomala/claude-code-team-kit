@@ -1,7 +1,7 @@
 {
   "name": "team-kit",
   "displayName": "Claude Code team kit",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Claude Code for engineering teams: 4 agents (PR review, tests, releases, ticket triage), guardrail hooks that block secret reads and pushes to main, format-on-edit, a CI status MCP server, and /team-kit:setup for team rules, AI PR review and Slack CI alerts.",
   "author": { "name": "Srinivas Thomala", "url": "https://github.com/srinivasthomala" },
   "homepage": "https://github.com/srinivasthomala/claude-code-team-kit",

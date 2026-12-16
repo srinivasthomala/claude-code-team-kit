@@ -42,6 +42,23 @@ def files_for(stack: str) -> list[tuple[str, str]]:
     return [(src.format(stack=stack, settings=SETTINGS[stack]), dest) for src, dest in FILES]
 
 
+SECRET_PATTERNS = [".env", ".env.*", "!.env.example", "*.pem", "*.key"]
+
+
+def ignore_secrets(target: Path, apply: bool) -> str:
+    """Add the secret-file patterns that .gitignore is missing. Never removes a line."""
+    dest = target / ".gitignore"
+    text = dest.read_text() if dest.exists() else ""
+    present = {line.strip() for line in text.splitlines()}
+    missing = [p for p in SECRET_PATTERNS if p not in present]
+    if not missing:
+        return "same   .gitignore (already ignores secret files)"
+    if apply:
+        block = "\n# Secrets (added by team-kit)\n" + "\n".join(missing) + "\n"
+        dest.write_text(text + ("" if not text or text.endswith("\n") else "\n") + block)
+    return f"{'merge ' if text else 'create'} .gitignore (ignores {', '.join(missing)})"
+
+
 def side_path(dest: Path) -> Path:
     return dest.with_name(f"{dest.stem}.kit{dest.suffix}")
 
@@ -94,6 +111,7 @@ def main() -> None:
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(KIT / src, dest)
     print(merge_mcp_json(target, args.apply))
+    print(ignore_secrets(target, args.apply))
 
     if not args.apply:
         print("\nNothing was changed. Run again with --apply to copy.")

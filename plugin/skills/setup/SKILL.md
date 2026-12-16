@@ -28,14 +28,32 @@ from the repo itself: the real install, test, lint and run commands (from `packa
 scripts, `pyproject.toml`, `Makefile` or the CI workflow) and one line on what the service is.
 Leave the "How we write code" section for the team, with its comment in place.
 
-## 3. Permissions
+## 3. Keep secrets out of git
+
+Make sure `.gitignore` (create it if missing) ignores secret files. Add each of these lines that
+is not already covered, under a `# Secrets (added by team-kit)` comment:
+
+```gitignore
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+```
+
+Then run `git ls-files` and look for files those patterns match that are already committed. Do
+not open them, delete them or untrack them yourself. If there are any, tell the user plainly:
+the file is still in git history, so run `git rm --cached <file>`, commit, and change (rotate)
+every secret it contained, because anyone with access to the repo may have seen them.
+
+## 4. Permissions
 
 Plugins cannot ship permission rules. Merge `${CLAUDE_PLUGIN_ROOT}/templates/STACK/permissions.json`
 into `.claude/settings.json`: add each `allow` and `deny` entry that is missing, keep everything
 already there, and never remove a rule. Adjust the `allow` commands to the scripts this repo
 really has.
 
-## 4. Turn the plugin on for the whole team
+## 5. Turn the plugin on for the whole team
 
 In the same `.claude/settings.json`, add (merging with what is there):
 
@@ -52,7 +70,7 @@ In the same `.claude/settings.json`, add (merging with what is there):
 
 Teammates who open the repo in Claude Code are then offered the plugin.
 
-## 5. AI review on every pull request
+## 6. AI review on every pull request
 
 Copy `${CLAUDE_PLUGIN_ROOT}/templates/github/claude-review.yml` to
 `.github/workflows/claude-review.yml`, and `${CLAUDE_PLUGIN_ROOT}/agents/pr-reviewer.md` to
@@ -60,7 +78,7 @@ Copy `${CLAUDE_PLUGIN_ROOT}/templates/github/claude-review.yml` to
 add the `ANTHROPIC_API_KEY` repository secret in GitHub (Settings > Secrets and variables >
 Actions). Never ask them to paste the key into the chat.
 
-## 6. Slack alert when CI fails
+## 7. Slack alert when CI fails
 
 Copy `${CLAUDE_PLUGIN_ROOT}/templates/github/ci-failure-slack.yml` to
 `.github/workflows/ci-failure-slack.yml` and `${CLAUDE_PLUGIN_ROOT}/templates/github/ci_failure_slack.py`
@@ -69,7 +87,7 @@ it in the `workflows:` list (the template says `CI`). If the repo has no CI work
 `${CLAUDE_PLUGIN_ROOT}/templates/STACK/ci.yml` as `.github/workflows/ci.yml`. Tell the user to
 create a Slack incoming webhook and save it as the `SLACK_WEBHOOK_URL` repository secret.
 
-## 7. Finish
+## 8. Finish
 
 List what was added, what was written as `.kit` files to merge, and the secrets to add. Remind
 the user the hooks need `python3` (3.11+) on the PATH. The ci-status MCP server installs its own
